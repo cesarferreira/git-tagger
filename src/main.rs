@@ -1,11 +1,12 @@
 mod git;
+mod picker;
 mod version;
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 use colored::Colorize;
 use dialoguer::{
-    Confirm, Input, Select,
+    Confirm, Input,
     console::{Style, style},
     theme::ColorfulTheme,
 };
@@ -160,20 +161,22 @@ fn interactive() -> Result<()> {
     println!();
 
     let theme = theme();
-    let mut items: Vec<String> = version::INCREMENTS
+    let mut items: Vec<picker::Item> = version::INCREMENTS
         .iter()
         .map(|inc| {
             let next = version::next_tag(&old, inc).unwrap_or_default();
-            format!("{inc:<12}{}", version::pretty_diff(&old, &next))
+            picker::Item {
+                label: inc.to_string(),
+                detail: version::pretty_diff(&old, &next),
+            }
         })
         .collect();
-    items.push("Other (specify)".into());
+    items.push(picker::Item {
+        label: "Other (specify)".into(),
+        detail: String::new(),
+    });
 
-    let choice = Select::with_theme(&theme)
-        .with_prompt("Select semver increment or specify new version")
-        .items(&items)
-        .default(0)
-        .interact()?;
+    let choice = picker::select("Select semver increment or specify new version", &items)?;
 
     let new = if let Some(inc) = version::INCREMENTS.get(choice) {
         version::next_tag(&old, inc)?

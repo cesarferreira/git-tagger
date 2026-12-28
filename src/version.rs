@@ -111,9 +111,9 @@ pub fn pretty_diff(old: &str, new: &str) -> String {
         .map(|(i, seg)| {
             if !changed && old_parts.get(i) != Some(&seg) {
                 changed = true;
-                seg.cyan().to_string()
+                seg.cyan().dimmed().to_string()
             } else if seg.contains('-') {
-                seg.cyan().to_string()
+                seg.cyan().dimmed().to_string()
             } else {
                 seg.dimmed().to_string()
             }
