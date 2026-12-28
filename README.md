@@ -42,6 +42,8 @@ Run `tag` without arguments to launch the interactive UI that guides you through
 
 <img src="extra/animation.gif" width="100%" />
 
+The demo is recorded with `k7` from [`extra/demo.tape`](extra/demo.tape).
+
 ## Shoutout
 
 Inspired by the amazing [sindresorhus](https://github.com/sindresorhus)'s [np](https://github.com/sindresorhus/np) - A better `npm publish` tool
