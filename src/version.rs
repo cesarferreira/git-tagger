@@ -101,6 +101,27 @@ pub fn next_tag(old_tag: &str, kind: &str) -> Result<String> {
     Ok(format!("{prefix}{}", increment(&v, kind)))
 }
 
+/// Colours `new` against `old`: the first changed segment (and any prerelease) in cyan, the rest dim.
+pub fn pretty_diff(old: &str, new: &str) -> String {
+    use colored::Colorize;
+    let old_parts: Vec<&str> = old.split('.').collect();
+    let mut changed = false;
+    new.split('.')
+        .enumerate()
+        .map(|(i, seg)| {
+            if !changed && old_parts.get(i) != Some(&seg) {
+                changed = true;
+                seg.cyan().to_string()
+            } else if seg.contains('-') {
+                seg.cyan().to_string()
+            } else {
+                seg.dimmed().to_string()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(&".".dimmed().to_string())
+}
+
 pub fn is_prerelease(tag: &str) -> bool {
     parse(tag).map(|v| !v.pre.is_empty()).unwrap_or(false)
 }

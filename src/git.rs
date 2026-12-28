@@ -51,8 +51,8 @@ pub fn create_and_push_tag(tag: &str, message: &str) -> Result<()> {
 }
 
 pub fn repo_url() -> Result<String> {
-    let remote = git(&["config", "--get", "remote.origin.url"])
-        .context("no `origin` remote configured")?;
+    let remote =
+        git(&["config", "--get", "remote.origin.url"]).context("no `origin` remote configured")?;
     github_url(&remote).with_context(|| format!("`{remote}` is not a GitHub remote"))
 }
 

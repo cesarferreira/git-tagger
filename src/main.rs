@@ -4,7 +4,28 @@ mod version;
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 use colored::Colorize;
-use dialoguer::{Confirm, Input, Select, theme::ColorfulTheme};
+use dialoguer::{
+    Confirm, Input, Select,
+    console::{Style, style},
+    theme::ColorfulTheme,
+};
+
+fn theme() -> ColorfulTheme {
+    ColorfulTheme {
+        prompt_prefix: style("?".to_string()).green(),
+        prompt_suffix: style("›".to_string()).dim(),
+        success_prefix: style("✔".to_string()).green(),
+        success_suffix: style("·".to_string()).dim(),
+        error_prefix: style("✖".to_string()).red(),
+        active_item_prefix: style("❯".to_string()).green(),
+        inactive_item_prefix: style(" ".to_string()),
+        active_item_style: Style::new().cyan(),
+        inactive_item_style: Style::new(),
+        prompt_style: Style::new().bold(),
+        values_style: Style::new().cyan(),
+        ..ColorfulTheme::default()
+    }
+}
 
 #[derive(Parser, Debug)]
 #[command(
@@ -86,7 +107,7 @@ fn main() -> Result<()> {
 
 fn print_commits(commits: &[git::Commit]) {
     for c in commits {
-        println!("- {} {}", c.id, c.message);
+        println!("- {} {}", c.id.yellow().dimmed(), c.message);
     }
 }
 
@@ -105,7 +126,12 @@ fn notes(from: Option<String>, to: Option<String>) -> Result<()> {
     let commits = git::commits(&from, &to)?;
     println!();
     if commits.is_empty() {
-        println!("{}", format!("No commits between {from} and {to}").bold().yellow());
+        println!(
+            "{}",
+            format!("No commits between {from} and {to}")
+                .bold()
+                .yellow()
+        );
     } else {
         println!("{}", "Commits:".bold().white());
         print_commits(&commits);
@@ -133,12 +159,12 @@ fn interactive() -> Result<()> {
     }
     println!();
 
-    let theme = ColorfulTheme::default();
+    let theme = theme();
     let mut items: Vec<String> = version::INCREMENTS
         .iter()
         .map(|inc| {
             let next = version::next_tag(&old, inc).unwrap_or_default();
-            format!("{inc:<11} {}", next.cyan())
+            format!("{inc:<12}{}", version::pretty_diff(&old, &next))
         })
         .collect();
     items.push("Other (specify)".into());
@@ -159,8 +185,10 @@ fn interactive() -> Result<()> {
                 if version::is_increment(input) {
                     return Ok(());
                 }
-                let v = version::parse(input)
-                    .map_err(|_| "Please specify a valid semver, for example, `1.2.3`. See http://semver.org".to_string())?;
+                let v = version::parse(input).map_err(|_| {
+                    "Please specify a valid semver, for example, `1.2.3`. See http://semver.org"
+                        .to_string()
+                })?;
                 if v <= old_v {
                     return Err(format!("Version must be greater than {old}"));
                 }
@@ -184,8 +212,12 @@ fn interactive() -> Result<()> {
 
 /// Confirm, create + push the tag, then open the prefilled GitHub release draft.
 fn release(old: &str, new: &str, message: &str) -> Result<()> {
-    let confirmed = Confirm::with_theme(&ColorfulTheme::default())
-        .with_prompt(format!("Will bump from {} to {}. Continue?", old.bold().green(), new.bold().green()))
+    let confirmed = Confirm::with_theme(&theme())
+        .with_prompt(format!(
+            "Will bump from {} to {}. Continue?",
+            old.bold().green(),
+            new.bold().green()
+        ))
         .default(true)
         .interact()?;
     println!();
