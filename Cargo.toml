@@ -1,6 +1,6 @@
 [package]
 name = "git-tagger"
-version = "2.0.1"
+version = "2.0.2"
 edition = "2024"
 rust-version = "1.100"
 description = "Interactive tool that helps with your git tagging"

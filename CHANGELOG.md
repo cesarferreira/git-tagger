@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.2] - 2026-12-28
+
+### 🐛 Bug Fixes
+
+- Don't fail when the release draft can't be opened
+
+### 📚 Documentation
+
+- Record new interactive UI demo with k7
+- Replace README screenshot with new picker on big-sur background
+- Install from crates.io
+
+### ⚙️ Miscellaneous Tasks
+
+- Run tests on main
 ## [2.0.1] - 2026-12-28
 
 ### 🚀 Features
