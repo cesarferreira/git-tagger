@@ -1,8 +1,4 @@
-# Interactive git tag
-[![Build Status](https://travis-ci.org/cesarferreira/interactive-git-tag.svg?branch=master)](https://travis-ci.org/cesarferreira/interactive-git-tag)
-[![npm](https://img.shields.io/npm/dt/interactive-git-tag.svg)](https://www.npmjs.com/package/interactive-git-tag)
-[![npm](https://img.shields.io/npm/v/interactive-git-tag.svg)](https://www.npmjs.com/package/interactive-git-tag)
-
+# git-tagger
 
 > Interactive tool that helps with your git tagging by suggesting versions
 
@@ -14,33 +10,30 @@ After it pushes the tag it opens a prefilled GitHub Releases draft with the list
 
 ## Install
 
+Requires [Rust](https://rustup.rs) and `~/.cargo/bin` on your `PATH`.
+
 ```sh
-$ npm install -g interactive-git-tag
+cargo install --git https://github.com/cesarferreira/git-tagger
 ```
 
 ## Usage
 
 ```
-Usage
+tag [COMMAND]
 
-    $ tag <version>
+Commands:
+  patch | minor | major | prepatch | preminor | premajor | prerelease
+  notes [FROM] [TO]   (aliases: commits, releasenotes)
+  about
+```
 
-    Version can be:
-      patch | minor | major | prepatch | preminor | premajor | prerelease
- 
- Examples
-
-    $ tag
-    $ tag patch
-    $ tag major
-    $ tag prepatch
-    $ tag premajor
-    $ tag prerelease
-    $ tag notes               # shows the list of commits since the last tag was pushed
-    $ tag commits             # shows the list of commits since the last tag was pushed
-    $ tag notes 0.5.1 1.0.0   # shows the list of commits between 0.5.1 and 1.0.0
-    $ tag notes 0.5.1         # shows the list of commits between 0.5.1 and HEAD
-    
+```sh
+tag                  # interactive UI
+tag patch
+tag prerelease
+tag notes            # commits since the last tag
+tag notes 0.5.1      # commits between 0.5.1 and HEAD
+tag notes 0.5.1 1.0.0
 ```
 
 ## Interactive UI
