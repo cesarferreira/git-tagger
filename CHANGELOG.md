@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.1] - 2026-12-28
+
+### 🚀 Features
+
+- Custom version picker with separator and dimmed bump highlight
+
+### 🐛 Bug Fixes
+
+- Cargo fmt and prettier version picker
+- Use git-tagger name in release artifacts
 ## [2.0.0] - 2026-12-28
 
 ### 🚀 Features
