@@ -13,7 +13,7 @@ After it pushes the tag it opens a prefilled GitHub Releases draft with the list
 Requires [Rust](https://rustup.rs) and `~/.cargo/bin` on your `PATH`.
 
 ```sh
-cargo install --git https://github.com/cesarferreira/git-tagger
+cargo install git-tagger
 ```
 
 ## Usage
