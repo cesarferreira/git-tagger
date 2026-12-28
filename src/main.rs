@@ -99,11 +99,21 @@ fn main() -> Result<()> {
         Some(cmd) => {
             let old = git::latest_tag();
             let new = version::next_tag(&old, cmd.increment().expect("bump command"))?;
-            println!("\n{}", "Commits:".bold().white());
+            header(&old);
+            println!("{}", "Commits:".bold().white());
             print_commits(&git::commits(&old, "HEAD")?);
+            println!();
             release(&old, &new, &new)
         }
     }
+}
+
+fn header(old: &str) {
+    println!(
+        "\nTag a new version of {} {}\n",
+        git::current_folder_name().bold().magenta(),
+        format!("(current: {old})").dimmed()
+    );
 }
 
 fn print_commits(commits: &[git::Commit]) {
@@ -145,11 +155,7 @@ fn notes(from: Option<String>, to: Option<String>) -> Result<()> {
 
 fn interactive() -> Result<()> {
     let old = git::latest_tag();
-    println!(
-        "\nTag a new version of {} {}\n",
-        git::current_folder_name().bold().magenta(),
-        format!("(current: {old})").dimmed()
-    );
+    header(&old);
 
     let commits = git::commits(&old, "HEAD")?;
     if commits.is_empty() {
@@ -229,7 +235,7 @@ fn release(old: &str, new: &str, message: &str) -> Result<()> {
         return Ok(());
     }
 
-    println!("Pushing {}", new.bold().green());
+    println!("{} Pushing {}", "›".dimmed(), new.bold().green());
     if let Err(e) = git::create_and_push_tag(new, message) {
         eprintln!("{} {e}", "✖".red());
         std::process::exit(1);
@@ -241,10 +247,37 @@ fn release(old: &str, new: &str, message: &str) -> Result<()> {
         new.bold().green()
     );
 
-    let repo_url = git::repo_url()?;
-    let commits = git::commits(old, new)?;
-    let body = notes_body(&commits, &repo_url, old, new);
-    let url = git::new_release_url(&repo_url, new, &body, version::is_prerelease(new))?;
-    open::that(&url)?;
+    open_release_draft(old, new);
     Ok(())
+}
+
+/// Opens the prefilled GitHub release draft. The tag is already pushed by now,
+/// so problems here are reported gently and never fail the command.
+fn open_release_draft(old: &str, new: &str) {
+    let Ok(repo_url) = git::repo_url() else {
+        println!(
+            "{}",
+            "  No GitHub remote, skipping the release draft.".dimmed()
+        );
+        return;
+    };
+    let url = git::commits(old, new).and_then(|commits| {
+        let body = notes_body(&commits, &repo_url, old, new);
+        git::new_release_url(&repo_url, new, &body, version::is_prerelease(new))
+    });
+    let Ok(url) = url else {
+        return;
+    };
+
+    if open::that(&url).is_ok() {
+        println!("{} Opened the release draft in your browser", "✔".green());
+    } else {
+        let short = format!("{repo_url}/releases/new?tag={new}");
+        let label = short.trim_start_matches("https://");
+        println!(
+            "\n{} Couldn't open a browser. Draft the release here:\n  \x1b]8;;{url}\x1b\\{}\x1b]8;;\x1b\\",
+            "!".yellow(),
+            label.cyan().underline()
+        );
+    }
 }
